@@ -1,0 +1,575 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "รายชื่อผู้ดูแลระบบ (Admins RBAC lookup table)",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "สิทธิ์ผู้ดูแลระบบ"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "วันเวลาที่เพิ่มสิทธิ์ผู้ดูแลระบบ"
+        }
+      },
+      "required": ["role"]
+    },
+    "User": {
+      "title": "User",
+      "description": "ข้อมูลผู้ใช้งานระบบ (Users) — profile, education level, RBAC role, and exam summary stats",
+      "type": "object",
+      "properties": {
+        "userName": {
+          "type": "string",
+          "description": "DisplayName — ชื่อ-นามสกุล ผู้เข้าสอบ",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email — อีเมลผู้ใช้งาน (ใช้ยืนยันตัวตน)",
+          "maxLength": 200
+        },
+        "educationLevel": {
+          "type": "string",
+          "description": "EducationLevel — วุฒิการศึกษา (เช่น ปวส., ปริญญาตรี, ปริญญาโท, อื่นๆ)",
+          "enum": ["ปวช.", "ปวส.", "ปริญญาตรี", "ปริญญาโท", "ปริญญาเอก", "อื่นๆ"],
+          "maxLength": 50
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "CreatedAt — วันเวลาที่ลงทะเบียน (server timestamp)"
+        },
+        "last_attempt_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest exam attempt"
+        },
+        "total_attempts": {
+          "type": "number",
+          "description": "Total completed exam attempts"
+        },
+        "best_score": {
+          "type": "number",
+          "description": "Highest score achieved"
+        },
+        "total_exp": {
+          "type": "number",
+          "description": "Accumulated experience points"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "description": "Role — สิทธิ์การใช้งาน (user = STUDENT, admin = ADMIN)"
+        }
+      },
+      "required": ["userName", "email", "createdAt", "total_attempts", "best_score", "total_exp", "role"]
+    },
+    "ExamSet": {
+      "title": "ExamSet",
+      "description": "ข้อมูลชุดข้อสอบ / รอบสอบ (ExamSets)",
+      "type": "object",
+      "properties": {
+        "setId": {
+          "type": "string",
+          "description": "SetID — รหัสชุดข้อสอบ",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Title — ชื่อชุดข้อสอบ",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "description": "Category — หมวดวิชาหลัก",
+          "enum": ["MATH_THAI", "LAW_CIVIL", "ENGLISH", "ALL", "CUSTOM", "CATEGORY"],
+          "maxLength": 40
+        },
+        "timeLimitMinutes": {
+          "type": "number",
+          "description": "TimeLimitMinutes — เวลาที่กำหนดในการสอบ (นาที)"
+        },
+        "passScore": {
+          "type": "number",
+          "description": "PassScore — เกณฑ์คะแนนผ่าน (ร้อยละ 0-100)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["DRAFT", "ACTIVE", "ARCHIVED"],
+          "description": "Status — สถานะชุดข้อสอบ"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "totalQuestions": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["setId", "title", "category", "timeLimitMinutes", "passScore", "status", "createdAt"]
+    },
+    "QuestionGroup": {
+      "title": "QuestionGroup",
+      "description": "กลุ่มคำถาม / บทความ / เงื่อนไขตั้งต้น (QuestionGroups)",
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "type": "string",
+          "description": "GroupID — รหัสกลุ่มคำถาม",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "setId": {
+          "type": "string",
+          "description": "SetID (FK) — รหัสชุดข้อสอบต้นสังกัด",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "passageTitle": {
+          "type": "string",
+          "description": "PassageTitle — หัวข้อบทความหรือเงื่อนไข",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "passageContent": {
+          "type": "string",
+          "description": "PassageContent — เนื้อหาบทความ เงื่อนไขตั้งต้น หรือตารางข้อมูลอ้างอิง",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "instructionText": {
+          "type": "string",
+          "description": "InstructionText — คำชี้แจงเฉพาะของกลุ่มคำถามนั้นๆ",
+          "maxLength": 1000
+        },
+        "order": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["groupId", "setId", "passageTitle", "passageContent", "createdAt"]
+    },
+    "ExamQuestion": {
+      "title": "ExamQuestion",
+      "description": "คลังข้อสอบเชิงสัมพันธ์ (Questions) — รองรับการเชื่อมโยง QuestionGroups",
+      "type": "object",
+      "properties": {
+        "qid": {
+          "type": "string",
+          "description": "QID — รหัสข้อสอบ",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "setId": {
+          "type": "string",
+          "description": "SetID (FK) — รหัสชุดข้อสอบ",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "groupId": {
+          "type": "string",
+          "description": "GroupID (FK, optional) — รหัสกลุ่มคำถามกรณีข้อสอบแบบกลุ่ม",
+          "maxLength": 128
+        },
+        "questionNumber": {
+          "type": "number",
+          "description": "QuestionNumber — ลำดับข้อสอบในชุด"
+        },
+        "stemText": {
+          "type": "string",
+          "description": "StemText — โจทย์คำถาม",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "options": {
+          "type": "array",
+          "description": "Options — ตัวเลือกข้อสอบ (native array แทน JSON string)"
+        },
+        "correctIndex": {
+          "type": "number",
+          "description": "CorrectIndex — ดัชนีตัวเลือกที่ถูกต้อง (0-based)"
+        },
+        "explanation": {
+          "type": "string",
+          "description": "Explanation — คำอธิบายเฉลยละเอียด",
+          "maxLength": 5000
+        },
+        "difficultyLevel": {
+          "type": "string",
+          "enum": ["EASY", "MEDIUM", "HARD"],
+          "description": "DifficultyLevel — ระดับความยาก"
+        },
+        "subCat": {
+          "type": "string",
+          "description": "Sub-category code e.g. SC_M2, SC_R1",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["qid", "setId", "questionNumber", "stemText", "options", "correctIndex", "difficultyLevel", "createdAt"]
+    },
+    "ExamAttempt": {
+      "title": "ExamAttempt",
+      "description": "ประวัติการทำข้อสอบของผู้ใช้งาน (ExamAttempts) — immutable header",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "description": "AttemptID — รหัสรอบการทำข้อสอบ",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "description": "UserID (FK) — รหัสผู้ใช้งาน",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "setId": {
+          "type": "string",
+          "description": "SetID (FK) — รหัสชุดข้อสอบ",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "startTime": {
+          "type": "string",
+          "description": "StartTime — เวลาเริ่มทำข้อสอบ (ISO 8601)",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "submitTime": {
+          "type": "string",
+          "description": "SubmitTime — เวลาส่งข้อสอบ (ISO 8601)",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "score": {
+          "type": "number",
+          "description": "Score — คะแนนที่ทำได้"
+        },
+        "totalScore": {
+          "type": "number",
+          "description": "TotalScore — คะแนนเต็ม"
+        },
+        "totalQuestions": {
+          "type": "number"
+        },
+        "scorePercentage": {
+          "type": "number",
+          "description": "ScorePercentage — คิดเป็นร้อยละ (0-100)"
+        },
+        "isPassed": {
+          "type": "boolean",
+          "description": "IsPassed — ผลการประเมิน (ผ่าน / ไม่ผ่าน)"
+        },
+        "expGained": {
+          "type": "number"
+        },
+        "instantReveal": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "attemptId",
+        "userId",
+        "setId",
+        "mode",
+        "startTime",
+        "submitTime",
+        "durationSeconds",
+        "score",
+        "totalScore",
+        "totalQuestions",
+        "scorePercentage",
+        "isPassed",
+        "expGained",
+        "instantReveal",
+        "createdAt"
+      ]
+    },
+    "AttemptAnswer": {
+      "title": "AttemptAnswer",
+      "description": "รายละเอียดคำตอบรายข้อของผู้เข้าสอบ (AttemptAnswers) — normalized subcollection",
+      "type": "object",
+      "properties": {
+        "responseId": {
+          "type": "string",
+          "description": "ResponseID — รหัสคำตอบ",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "attemptId": {
+          "type": "string",
+          "description": "AttemptID (FK) — รหัสประวัติการทำข้อสอบ",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner UserID for rule-side isolation",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "qid": {
+          "type": "string",
+          "description": "QID (FK) — รหัสข้อสอบ",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "subCat": {
+          "type": "string",
+          "description": "Sub-category code for per-topic weakness analytics",
+          "maxLength": 32
+        },
+        "selectedOption": {
+          "type": "number",
+          "description": "SelectedOption — ตัวเลือกที่ผู้สอบเลือกตอบ (-1 = ไม่ได้ตอบ)"
+        },
+        "isCorrect": {
+          "type": "boolean",
+          "description": "IsCorrect — ตอบถูกหรือผิด"
+        },
+        "flagged": {
+          "type": "boolean"
+        },
+        "answeredAt": {
+          "type": "string",
+          "description": "AnsweredAt — เวลาที่บันทึกคำตอบ (ISO 8601)",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["responseId", "attemptId", "userId", "qid", "selectedOption", "isCorrect", "answeredAt", "createdAt"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Legacy quiz catalog document (kept for backward compatibility)",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "timeLimitMinutes": { "type": "number" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "categories": { "type": "array" }
+      },
+      "required": ["title", "timeLimitMinutes"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Legacy question document (kept for backward compatibility)",
+      "type": "object",
+      "properties": {
+        "quizId": { "type": "string", "maxLength": 128 },
+        "context": { "type": "string", "maxLength": 10000 },
+        "questionText": { "type": "string", "minLength": 1, "maxLength": 5000 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "options": { "type": "array" },
+        "correctAnswerIndex": { "type": "number" },
+        "explanation": { "type": "string", "maxLength": 5000 },
+        "order": { "type": "number" }
+      },
+      "required": ["quizId", "questionText", "options", "correctAnswerIndex"]
+    },
+    "Attempt": {
+      "title": "Attempt",
+      "description": "Legacy flat exam attempt record (kept for backward compatibility)",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "mode": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "score": { "type": "number" },
+        "total_questions": { "type": "number" },
+        "exp_gained": { "type": "number" },
+        "finished_at": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "duration_seconds": { "type": "number" },
+        "instant_reveal": { "type": "boolean" },
+        "question_ids": { "type": "array" },
+        "user_answers": { "type": "array" },
+        "flagged_question_ids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "mode", "score", "total_questions", "exp_gained", "finished_at", "duration_seconds", "instant_reveal", "question_ids", "user_answers", "createdAt"]
+    },
+    "SavedExamSession": {
+      "title": "SavedExamSession",
+      "description": "บันทึกความคืบหน้าข้อสอบโหมดจำลองสนามสอบจริงที่ทำค้างไว้ เพื่อให้ผู้ใช้กลับมาทำต่อจากข้อเดิมได้",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "setId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "currentIndex": {
+          "type": "number",
+          "description": "ดัชนีข้อที่ทำค้างไว้ (0-based)"
+        },
+        "elapsedSeconds": {
+          "type": "number",
+          "description": "เวลาที่ใช้ไปแล้ว (วินาที)"
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "savedAt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "questionIds": {
+          "type": "array",
+          "description": "ลำดับรหัสข้อสอบทั้งหมดในรอบที่ทำค้างไว้ (สูงสุด 200 ข้อ)"
+        },
+        "userAnswers": {
+          "type": "array",
+          "description": "คำตอบของผู้ใช้แต่ละข้อ (-1 = ยังไม่ตอบ)"
+        },
+        "flaggedIds": {
+          "type": "array",
+          "description": "รหัสข้อที่ตั้งธงไว้"
+        },
+        "instantReveal": {
+          "type": "boolean",
+          "description": "โหมดแสดงเฉลยทันทีหรือไม่ (สำหรับคลังข้อสอบ)"
+        },
+        "timeLimitMinutes": {
+          "type": "number",
+          "description": "เวลาทำข้อสอบที่ผู้ใช้เลือก (0 = ไม่จำกัดเวลา)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sessionId",
+        "userId",
+        "setId",
+        "mode",
+        "currentIndex",
+        "elapsedSeconds",
+        "startTime",
+        "savedAt",
+        "questionIds",
+        "userAnswers",
+        "flaggedIds",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Admins — Role lookup table checked by isAdmin() rule helper"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Users — User profile documents, education level, and summary exam stats (PII restricted to owner/admin)"
+    },
+    "/examSets/{setId}": {
+      "schema": { "$ref": "#/entities/ExamSet" },
+      "description": "ExamSets — Normalized exam sets / rounds metadata (ACTIVE readable by signed-in users; write by admin)"
+    },
+    "/examSets/{setId}/questionGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/QuestionGroup" },
+      "description": "QuestionGroups — Shared passages, symbolic conditions, language conditions, and tables belonging to an ExamSet"
+    },
+    "/examSets/{setId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/ExamQuestion" },
+      "description": "Questions — Normalized questions belonging to an ExamSet and optionally referencing a QuestionGroup"
+    },
+    "/examAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/ExamAttempt" },
+      "description": "ExamAttempts — Immutable exam attempt headers owned by userId"
+    },
+    "/examAttempts/{attemptId}/answers/{responseId}": {
+      "schema": { "$ref": "#/entities/AttemptAnswer" },
+      "description": "AttemptAnswers — Normalized immutable per-question answer records under an ExamAttempt (Master Gate checks parent attempt owner)"
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Legacy quiz metadata (preserved for backward compatibility)"
+    },
+    "/quizzes/{quizId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Legacy questions belonging to a quiz"
+    },
+    "/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/Attempt" },
+      "description": "Legacy immutable flat attempt records owned by user_id"
+    },
+    "/users/{userId}/savedSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/SavedExamSession" },
+      "description": "Saved in-progress simulation exam sessions owned by userId for pause/exit and resume"
+    }
+  }
+}
