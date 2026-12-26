@@ -18,6 +18,23 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
+      },
+      build: {
+        rollupOptions: {
+          output: {
+            manualChunks(id) {
+              if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+                return 'vendor-react';
+              }
+              if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
+                return 'vendor-firebase';
+              }
+              if (id.includes('questionBank.ts') || id.includes('examSets.ts') || id.includes('pastExam2565.ts')) {
+                return 'question-bank';
+              }
+            }
+          }
+        }
       }
     };
 });

@@ -28,7 +28,6 @@ import {
   AttemptRow
 } from "./src/examStorageService";
 import type { EducationLevel } from "./src/types";
-import * as XLSX from "xlsx";
 
 // ── Timer helpers ─────────────────────────────────────────────────────
 function pad(n: number): string { return String(n).padStart(2, "0"); }
